@@ -1,3 +1,5 @@
+import { TouchControls } from "./touch-controls.js";
+
 export class DesertScene extends Phaser.Scene {
   constructor() {
     super("DesertScene");
@@ -18,12 +20,16 @@ export class DesertScene extends Phaser.Scene {
     this.physics.add.collider(this.player, ground);
 
     this.cursors = this.input.keyboard.createCursorKeys();
+
     this.space = this.input.keyboard.addKey(
       Phaser.Input.Keyboard.KeyCodes.SPACE
     );
+
     this.escape = this.input.keyboard.addKey(
       Phaser.Input.Keyboard.KeyCodes.ESC
     );
+
+    this.touchControls = new TouchControls(this);
 
     this.add.text(20, 20, "DESIERTO", {
       fontSize: "24px",
@@ -39,17 +45,29 @@ export class DesertScene extends Phaser.Scene {
   }
 
   update() {
-    if (this.cursors.left.isDown) {
-      this.player.body.setVelocityX(-220);
-    } else if (this.cursors.right.isDown) {
-      this.player.body.setVelocityX(220);
-    } else {
-      this.player.body.setVelocityX(0);
-    }
+    let horizontalMovement = 0;
 
     if (
-      (Phaser.Input.Keyboard.JustDown(this.cursors.up) ||
-        Phaser.Input.Keyboard.JustDown(this.space)) &&
+      this.cursors.left.isDown ||
+      this.touchControls.moveLeft
+    ) {
+      horizontalMovement = -220;
+    } else if (
+      this.cursors.right.isDown ||
+      this.touchControls.moveRight
+    ) {
+      horizontalMovement = 220;
+    }
+
+    this.player.body.setVelocityX(horizontalMovement);
+
+    const jumpPressed =
+      Phaser.Input.Keyboard.JustDown(this.cursors.up) ||
+      Phaser.Input.Keyboard.JustDown(this.space) ||
+      this.touchControls.consumeJump();
+
+    if (
+      jumpPressed &&
       this.player.body.blocked.down
     ) {
       this.player.body.setVelocityY(-500);
@@ -59,4 +77,4 @@ export class DesertScene extends Phaser.Scene {
       this.scene.start("MenuScene");
     }
   }
-      }
+}
