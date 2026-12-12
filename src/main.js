@@ -1,4 +1,5 @@
-import { AdventureScene } from "./game.js";
+import { MenuScene, LoadingScene } from "./game.js";
+import { DesertScene } from "./desert.js";
 
 const config = {
   type: Phaser.AUTO,
@@ -18,7 +19,7 @@ const config = {
     }
   },
 
-  scene: [AdventureScene]
+  scene: [MenuScene, LoadingScene, DesertScene]
 };
 
 new Phaser.Game(config);
